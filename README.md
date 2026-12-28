@@ -1,56 +1,48 @@
 # NeuralNetwork
 
-Простой проект на PyTorch для распознавания рукописных цифр из набора MNIST сверточной нейронной сетью.
+A simple PyTorch project for recognizing handwritten digits from the MNIST dataset using a convolutional neural network (CNN).
 
-Проект содержит два режима работы:
+The project supports two modes of operation:
 
-- обучение модели на датасете MNIST и сохранение весов;
-- распознавание цифры на произвольном изображении с помощью готовой или обученной модели.
+- training the model on the MNIST dataset and saving the weights;
+- recognizing a digit in an arbitrary image using a pre-trained or custom-trained model.
 
-## Возможности
+## Features
 
-- загрузка MNIST через `torchvision`;
-- обучение на CPU или GPU (`CUDA`);
-- архитектура CNN с двумя сверточными слоями;
-- оценка точности модели на тестовой выборке после каждой эпохи;
-- сохранение и загрузка весов модели;
-- предобработка PNG/JPG и других форматов изображений;
-- предсказание цифры от `0` до `9`.
+- loading the MNIST dataset via `torchvision`;
+- training on either CPU or GPU (`CUDA`);
+- a CNN architecture featuring two convolutional layers;
+- model accuracy evaluation on the test set after each epoch;
+- saving and loading model weights;
+- preprocessing for PNG, JPG, and other image formats;
+- prediction of digits from `0` to `9`.
 
-## Структура проекта
+## Project Structure
 
 ```text
 NeuralNetwork/
-├── neural.py          # архитектура сети, обучение, оценка и распознавание
-├── recognize.py       # отдельный CLI-интерфейс для распознавания изображений
-├── mnist_cnn.pth      # сохраненные веса обученной модели
-├── digit.png          # пример изображения цифры
-├── digit1.png
-├── digit2.png
-├── digit3.png
-├── digit4.png
-└── data/MNIST/raw/    # данные MNIST
+├── neural.py          # network architecture, training, evaluation, and recognition
+├── recognize.py       # standalone CLI interface for image recognition
+└── data/MNIST/raw/    # MNIST dataset files
 ```
 
-## Архитектура модели
+## Model Architecture
 
-Класс `SimpleCNN` принимает изображение размером `1 x 28 x 28`:
+The `SimpleCNN` class takes an input image of size `1 x 28 x 28`:
 
-1. `Conv2d(1, 32, kernel_size=3)` и ReLU;
-2. `MaxPool2d(2)` — уменьшение карты признаков;
-3. `Conv2d(32, 64, kernel_size=3)` и ReLU;
-4. `MaxPool2d(2)` — уменьшение карты признаков;
-5. полносвязный слой `64 x 5 x 5 -> 128`;
-6. выходной слой `128 -> 10` для десяти классов цифр.
+1. `Conv2d(1, 32, kernel_size=3)` followed by ReLU;
+2. `MaxPool2d(2)` — downsampling the feature map;
+3. `Conv2d(32, 64, kernel_size=3)` followed by ReLU;
+4. `MaxPool2d(2)` — downsampling the feature map;
+5. a fully connected layer mapping `64 x 5 x 5` to `128`;
+6. an output layer mapping `128` to `10` (representing the ten digit classes). The training process uses the Adam optimizer with a learning rate of `1e-3` and the `CrossEntropyLoss` function.
 
-При обучении используется оптимизатор Adam с скоростью обучения `1e-3` и функция потерь `CrossEntropyLoss`.
+## Requirements
 
-## Требования
+- Python 3.9 or newer;
+- `pip` package manager.
 
-- Python 3.9 или новее;
-- пакетный менеджер `pip`.
-
-Основные библиотеки:
+Core libraries:
 
 - `torch`;
 - `torchvision`;
@@ -58,7 +50,7 @@ NeuralNetwork/
 - `numpy`;
 - `matplotlib`.
 
-## Установка
+## Installation
 
 ```powershell
 cd C:\Projects\NeuralNetwork
@@ -68,49 +60,47 @@ py -m pip install --upgrade pip
 py -m pip install torch torchvision pillow numpy matplotlib
 ```
 
-Если локальная политика PowerShell запрещает активацию виртуального окружения, можно запускать Python через `.venv\Scripts\python.exe` без активации.
+If your local PowerShell policy prevents the activation of the virtual environment, you can run Python directly via `.venv\Scripts\python.exe` without activating it.
 
-## Обучение модели
+## Training the Model
 
-При первом запуске torchvision автоматически загрузит MNIST в папку `data/MNIST/raw`.
+Upon the first run, `torchvision` will automatically download the MNIST dataset into the `data/MNIST/raw` directory.
 
 ```powershell
 python neural.py --epochs 5 --save mnist_cnn.pth
 ```
 
-Аргументы:
+Arguments:
 
-| Аргумент | Назначение | Значение по умолчанию |
+| Argument | Purpose | Default Value |
 |---|---|---:|
-| `--epochs` | количество эпох обучения | `5` |
-| `--save` | путь для сохранения весов | `mnist_cnn.pth` |
-| `--load` | загрузить готовую модель вместо обучения | не задан |
-| `--recognize` | распознать изображение после обучения или загрузки | не задан |
+| `--epochs` | Number of training epochs | `5` |
+| `--save` | Path to save the model weights | `mnist_cnn.pth` |
+| `--load` | Load an existing model instead of training | Not set |
+| `--recognize` | Perform image recognition after training or loading | Not set |
 
-Пример вывода обучения:
+Example of training output:
 
 ```text
-Epoch 1: Train Loss=<значение>, Train Acc=<значение>%, Test Acc=<значение>%
-Epoch 2: Train Loss=<значение>, Train Acc=<значение>%, Test Acc=<значение>%
+Epoch 1: Train Loss=<value>, Train Acc=<value>%, Test Acc=<value>%
+Epoch 2: Train Loss=<value>, Train Acc=<value>%, Test Acc=<value>%
 ```
 
-Фактические значения потерь и точности будут зависеть от версии библиотек, оборудования и случайной инициализации.
+Actual loss and accuracy values ​​may vary depending on library versions, hardware, and random initialization. ## Image Recognition
 
-## Распознавание изображения
-
-Отдельный скрипт принимает файл модели и файл изображения:
+A separate script takes a model file and an image file as input:
 
 ```powershell
 python recognize.py mnist_cnn.pth digit.png
 ```
 
-В консоль выводится предсказанная цифра, например:
+The predicted digit is output to the console, for example:
 
 ```text
-<цифра от 0 до 9>
+<a digit from 0 to 9>
 ```
 
-Можно распознать один из приложенных примеров:
+You can also perform recognition on one of the provided example files:
 
 ```powershell
 python recognize.py mnist_cnn.pth digit1.png
@@ -119,22 +109,22 @@ python recognize.py mnist_cnn.pth digit3.png
 python recognize.py mnist_cnn.pth digit4.png
 ```
 
-Для загрузки готовой модели и распознавания в одном вызове используется `neural.py`:
+To load a pre-trained model and perform recognition in a single command, use `neural.py`:
 
 ```powershell
 python neural.py --load mnist_cnn.pth --recognize digit.png
 ```
 
-Этот режим также открывает график с нормализованным изображением, которое видит сеть.
+This mode also displays a plot of the normalized image as it is seen by the neural network.
 
-## Предобработка изображений
+## Image Preprocessing
 
-Перед передачей в сеть изображение преобразуется следующим образом:
+Before being fed into the network, the image undergoes the following transformations:
 
-1. переводится в оттенки серого;
-2. масштабируется до `28 x 28`;
-3. конвертируется в тензор PyTorch;
-4. при преобладании светлых пикселей инвертируется, чтобы фон стал темным;
-5. нормализуется с параметрами MNIST: среднее `0.1307`, стандартное отклонение `0.3081`.
+1. it is converted to grayscale;
+2. it is scaled to `28 x 28` pixels;
+3. it is converted into a PyTorch tensor;
+4. if light pixels predominate, the image is inverted so that the background becomes dark;
+5. it is normalized using the MNIST dataset parameters: a mean of `0.1307` and a standard deviation of `0.3081`.
 
-Для лучшего результата изображение должно содержать одну четко нарисованную цифру с контрастным фоном.
+For the best results, the image should contain a single, clearly drawn digit against a contrasting background.
